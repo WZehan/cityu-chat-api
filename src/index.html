@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CityU Chat API · 本地控制台</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f7;
+      color: #132338;
+      font:
+        15px/1.55 system-ui,
+        -apple-system,
+        sans-serif;
+    }
+    main,
+    header,
+    footer {
+      width: min(1060px, 92vw);
+      margin: auto;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #d7dee5;
+    }
+    b {
+      font-size: 20px;
+      letter-spacing: -0.8px;
+    }
+    b i {
+      font: 700 16px monospace;
+      background: #15334c;
+      color: #bbf1cb;
+      padding: 9px;
+      border-radius: 12px;
+      margin-right: 10px;
+    }
+    main {
+      padding-top: 32px;
+    }
+    article,
+    section {
+      background: white;
+      border: 1px solid #dce2e8;
+      border-radius: 18px;
+      padding: 25px;
+    }
+    article {
+      background: #102d42;
+      color: white;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 30px;
+      align-items: center;
+      padding: 32px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.7px;
+      margin: 12px 0 6px;
+    }
+    h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    p,
+    small,
+    footer,
+    label {
+      color: #56687a;
+    }
+    article p {
+      color: #c3d5df;
+    }
+    article small {
+      color: #cce4ef;
+      font: 600 12px monospace;
+      letter-spacing: 1.5px;
+    }
+    button,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      border-radius: 10px;
+      border: 1px solid #d4dce5;
+      background: #fff;
+      padding: 9px 14px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 550;
+      font-size: 14px;
+    }
+    button:hover {
+      border-color: #32699e;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: #175b52;
+      color: white;
+      border-color: transparent;
+    }
+    article button.primary {
+      background: #b2efc7;
+      color: #143c32;
+      padding: 12px 20px;
+    }
+    #dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 100%;
+      background: #ffcb75;
+      margin-right: 9px;
+    }
+    #dot.ok {
+      background: #92e5ac;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+    code,
+    pre {
+      font:
+        14px/1.6 ui-monospace,
+        monospace;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .box,
+    pre {
+      background: #f4f7f9;
+      padding: 12px;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    pre {
+      margin: 12px 0 0;
+      max-height: 260px;
+      overflow: auto;
+    }
+    pre:empty {
+      display: none;
+    }
+    #key,
+    #base {
+      min-width: 0;
+      flex: 1;
+    }
+    select {
+      min-width: 0;
+      max-width: 100%;
+      flex: 1;
+    }
+    textarea {
+      resize: vertical;
+      display: block;
+      width: 100%;
+      margin: 14px 0 12px;
+    }
+    section p {
+      font-size: 14px;
+    }
+    #quotas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .progress {
+      padding: 14px;
+      background: #f4f7f9;
+      border-radius: 11px;
+    }
+    progress {
+      width: 100%;
+      accent-color: #16816a;
+      height: 9px;
+      display: block;
+      margin: 8px 0;
+    }
+    footer {
+      font-size: 13px;
+      padding: 20px 0;
+    }
+    #notice {
+      color: #ab3b28;
+      padding-top: 12px;
+    }
+    #notice:empty {
+      display: none;
+    }
+    @media (max-width: 780px) {
+      .grid,
+      article {
+        grid-template-columns: 1fr;
+      }
+      article,
+      section {
+        padding: 20px;
+      }
+      main {
+        padding-top: 16px;
+      }
+    }
+  </style>
+  <header>
+    <b><i>&gt;_</i>CityU Chat API</b><button id="stop">停止服务</button>
+  </header>
+  <main>
+    <article>
+      <div>
+        <small><span id="dot"></span>LOCALHOST · 个人开发环境</small>
+        <h1 id="state">等待连接学校 Chatbot</h1>
+        <p id="hint">
+          在独立标签页登录学校 Portal，点击 Chat Now，阅读并确认使用条款后返回。
+        </p>
+      </div>
+      <button class="primary" id="portal">打开学校 Portal ↗</button>
+    </article>
+    <div id="notice" role="alert"></div>
+    <div class="grid">
+      <section>
+        <h2>接入你的项目</h2>
+        <p>选择 OpenAI Chat Completions 格式。</p>
+        <label>Base URL</label>
+        <div class="row box">
+          <code id="base"></code><button id="copyBase">复制</button>
+        </div>
+        <label>API Key · 每次启动重新生成</label>
+        <div class="row box">
+          <code id="key"></code><button id="copyKey">复制</button>
+        </div>
+        <div class="row" style="margin-top: 16px">
+          <small>仅限本机，切勿提交到代码仓库。</small
+          ><button id="rotate">更换密钥</button>
+        </div>
+      </section>
+      <section>
+        <h2>试发一条消息</h2>
+        <p>将新建对话并消耗学校额度，消息会保存在学校历史中。</p>
+        <label for="model">模型与思考模式</label>
+        <div class="row">
+          <select id="model" disabled>
+            <option>等待登录</option>
+          </select>
+          <select id="effort" aria-label="思考模式">
+            <option value="">沿用网页设置</option>
+            <option value="low">Quick Reply</option>
+            <option value="medium">Balanced Thinking</option>
+            <option value="high">Deep Thinking</option>
+          </select>
+        </div>
+        <textarea
+          id="prompt"
+          rows="3"
+          aria-label="测试消息"
+          maxlength="8000"
+          placeholder="输入一条简短的问题"
+        ></textarea>
+        <div class="row">
+          <small id="result">不会自动发送或重试</small
+          ><button class="primary" id="send" disabled>发送</button>
+        </div>
+        <pre id="answer"></pre>
+      </section>
+    </div>
+    <section>
+      <div class="row">
+        <h2>可用额度</h2>
+        <button id="refresh" disabled>查询全部模型</button>
+      </div>
+      <p>以学校页面的字数为准。查询全部会临时切换网页模型。</p>
+      <div id="quotas"></div>
+    </section>
+  </main>
+  <footer>
+    独立开源项目 · 非校方服务 ·
+    模型仍需联网访问学校。关闭此标签页会结束本地服务及独立窗口。
+  </footer>
+  <script src="/console.js"></script>
+</html>
