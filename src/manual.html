@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>CityU · 本地配对</title>
+  <style>
+    body {
+      font: 16px/1.65 system-ui;
+      background: #f3f6fb;
+      color: #19344a;
+      margin: 8vh auto;
+      padding: 0 20px;
+      max-width: 680px;
+    }
+    section {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin: 18px 0;
+    }
+    small {
+      color: #12705a;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    button {
+      background: #116951;
+      border: 0;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    p {
+      color: #475d72;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <small>CITYU CHAT API　/　手动确认版</small>
+  <h1 id="state">等待扩展配对</h1>
+  <section>
+    <b>01　连接日常 Chrome</b>
+    <p>
+      在学校 Chatbot
+      页面新建空白对话，点击扩展图标。将本机配对码粘贴到扩展窗口，点击连接。请保留扩展窗口。
+    </p>
+    <button id="pair">复制一次性配对码</button>
+    <button id="reset">断开并重新配对</button>
+    <p id="quota"></p>
+  </section>
+  <section>
+    <b>02　接入自己的项目</b>
+    <p><code id="base"></code></p>
+    <button id="copy">复制 API Key</button>
+    <button id="rotate">更换 API Key</button>
+    <p>
+      只在核对草稿后点击学校的
+      Send。回复会返回请求方。不要向他人提供密钥或配对码。
+    </p>
+  </section>
+  <p id="notice" role="status"></p>
+  <button id="stop">停止本地服务</button>
+  <script src="/console.js"></script>
+</html>

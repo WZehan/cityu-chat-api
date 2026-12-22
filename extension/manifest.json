@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "CityU Chat API · 手动确认",
+  "version": "0.2.0",
+  "description": "在选中的学校 Chatbot 标签页预填草稿。亲自点击 Send 后，仅将对应的新回复返回本地调用方。",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": { "default_title": "连接当前 CityU Chatbot" },
+  "background": { "service_worker": "worker.js" }
+}

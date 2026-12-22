@@ -1,6 +1,6 @@
 {
   "name": "cityu-chat-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unofficial local Chat Completions bridge for an interactive CityUHK Chatbot session.",
   "type": "module",
   "private": true,
@@ -9,11 +9,12 @@
     "node": ">=22.14"
   },
   "scripts": {
-    "start": "node src/start.mjs",
+    "start": "node src/manual-start.mjs",
+    "start:legacy": "node src/start.mjs",
     "test": "node --test test/*.test.mjs",
     "bundle": "bash scripts/bundle.sh"
   },
-  "dependencies": {
+  "devDependencies": {
     "playwright-core": "1.66.1"
   }
 }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>CityU · 手动确认</title>
+  <style>
+    body {
+      font: 15px/1.55 system-ui;
+      background: #f4f7fb;
+      color: #172841;
+      margin: 24px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 4px 0 14px;
+    }
+    small {
+      color: #156854;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+    article {
+      padding: 17px;
+      background: white;
+      border: 1px solid #dfe6ed;
+      border-radius: 15px;
+    }
+    input,
+    button {
+      font: inherit;
+      padding: 10px 13px;
+      border: 1px solid #a7b6c9;
+      border-radius: 9px;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 6px 0;
+    }
+    button {
+      color: white;
+      background: #126453;
+      cursor: pointer;
+      border: 0;
+      font-weight: bold;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #reject {
+      background: #a92b46;
+    }
+    pre {
+      font: 14px/1.5 system-ui;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 165px;
+      overflow: auto;
+    }
+    p {
+      color: #476079;
+    }
+    #state {
+      color: #126453;
+      font-weight: 600;
+    }
+  </style>
+  <small>CITYU CHAT API　/　LOCAL</small>
+  <h1>逐条确认发送</h1>
+  <article>
+    <form id="connect">
+      <label
+        >本机配对码<input
+          id="code"
+          type="password"
+          required
+          autocomplete="off"
+          placeholder="从本地控制台复制"
+      /></label>
+      <button>连接当前 Chatbot</button>
+    </form>
+    <div id="state" role="status">请先在学校 Chatbot 标签页点击扩展图标。</div>
+    <div id="meta"></div>
+    <pre id="prompt"></pre>
+    <button id="reject" hidden>拒绝并撤回草稿</button>
+  </article>
+  <p>
+    请保留此窗口。收到请求后，核对学校输入框里的完整草稿，亲自点击学校网页的
+    <b>Send</b>。请勿用回车发送或同时操作其他对话。
+  </p>
+  <p>
+    发送会消耗额度，并沿用当前对话。请先在网页新建空白对话，避免把旧对话信息带入回复。
+  </p>
+  <script type="module" src="panel.js"></script>
+</html>

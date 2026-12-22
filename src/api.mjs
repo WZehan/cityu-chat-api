@@ -3,8 +3,6 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const secret = () => randomBytes(32).toString('hex')
-const html = readFileSync(new URL('./index.html', import.meta.url))
-const script = readFileSync(new URL('./console.js', import.meta.url))
 
 function matches(value, token) {
   const a = Buffer.from(value || ''),
@@ -13,7 +11,11 @@ function matches(value, token) {
 }
 
 // One browser window, one in-flight operation and at most one active conversation.
-export function createBridge({ call, openPortal, stop }) {
+export function createBridge({ call, openPortal, stop, manual }) {
+  const html =
+    manual?.html || readFileSync(new URL('./index.html', import.meta.url))
+  const script =
+    manual?.script || readFileSync(new URL('./console.js', import.meta.url))
   const admin = secret()
   let key = 'sk-local-' + secret(),
     active = null,
@@ -35,6 +37,14 @@ export function createBridge({ call, openPortal, stop }) {
         .end(JSON.stringify(value))
     const fail = (status, message) =>
       json(status, { error: { message, type: 'local_bridge_error' } })
+    if (manual && req.url.startsWith('/bridge/') && req.headers.host === host) {
+      try {
+        await manual.handle(req, json, fail)
+      } catch {
+        if (!res.headersSent) fail(400, 'Invalid bridge request')
+      }
+      return
+    }
     if (
       req.headers.host !== host ||
       (req.headers.origin && req.headers.origin !== 'http://' + host)
@@ -52,6 +62,14 @@ export function createBridge({ call, openPortal, stop }) {
     const management = req.url.startsWith('/manage/')
     if (!matches(req.headers.authorization, management ? admin : key))
       return fail(401, 'Invalid or expired local key')
+    if (manual && route === 'GET /manage/status')
+      return json(200, manual.status())
+    if (manual && route === 'POST /manage/reset') {
+      manual.reset()
+      return json(200, manual.status())
+    }
+    if (manual && route === 'POST /manage/open')
+      return fail(404, 'Open the extension from your Chatbot tab')
     if (route === 'GET /manage/key') return json(200, { key })
     if (busy) return fail(409, 'One request is already running')
     busy = true
@@ -162,6 +180,19 @@ export function createBridge({ call, openPortal, stop }) {
           400,
           'Expected one user text message, a listed model, and optional stream, reasoning_effort or conversation_id',
         )
+      if (manual) {
+        if (conversation !== undefined || effort !== undefined)
+          return fail(
+            400,
+            'Use Portal controls for style and a blank conversation',
+          )
+        if (model !== info.current.model)
+          return fail(409, 'Select this model in Portal before submitting')
+        if (res.destroyed) return
+        res.once('close', () => {
+          if (!res.writableEnded) manual.cancel()
+        })
+      }
       const id = conversation === 'new' ? randomUUID() : conversation
       const next = id ? randomUUID() : undefined
       const previous =
@@ -176,7 +207,8 @@ export function createBridge({ call, openPortal, stop }) {
       })
       if (!result.text)
         return fail(
-          result.error === 'Conversation changed' ? 409 : 502,
+          result.status ||
+            (result.error === 'Conversation changed' ? 409 : 502),
           result.error || 'No reply',
         )
       if (id) {
@@ -186,7 +218,8 @@ export function createBridge({ call, openPortal, stop }) {
       if (result.before?.reasoning_effort)
         res.setHeader('X-Reasoning-Effort', result.before.reasoning_effort)
       if (result.after) {
-        res.setHeader('X-Portal-History', String(result.after.history))
+        if (result.after.history != null)
+          res.setHeader('X-Portal-History', String(result.after.history))
         res.setHeader('X-Portal-Cost', String(result.after.last_cost))
         res.setHeader('X-Portal-Words-Left', String(result.after.remaining))
       }
