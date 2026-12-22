@@ -1,0 +1,25 @@
+name: Build draft release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts && npm test
+      - run: npm run bundle
+      - name: Upload to an existing draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
+          gh release upload "$tag" dist/*.zip dist/SHA256SUMS
